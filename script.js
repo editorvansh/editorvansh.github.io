@@ -97,30 +97,12 @@
     toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2600);
   }
 
-  /* ---------- inline video players ----------
-     Drive download URLs refuse to stream in a <video> element, so each
-     player is a poster facade; tapping swaps in the Drive preview
-     player (autoplay) right here in the torn frame. */
-  document.querySelectorAll(".player").forEach(function (player) {
-    var overlay = player.querySelector(".play-overlay");
-    if (!overlay) return;
-    overlay.addEventListener("click", function () {
-      var id = overlay.getAttribute("data-drive-id");
-      if (!id || player.querySelector("iframe")) return;
-      document.querySelectorAll(".player iframe").forEach(function (f) {
-        f.remove();
+  /* ---------- inline video players: native MP4 in repo videos/ ---------- */
+  document.querySelectorAll(".player video").forEach(function (v) {
+    v.addEventListener("play", function () {
+      document.querySelectorAll(".player video").forEach(function (o) {
+        if (o !== v && !o.paused) o.pause();
       });
-      document.querySelectorAll(".player.playing").forEach(function (p) {
-        p.classList.remove("playing");
-      });
-      var frame = document.createElement("iframe");
-      frame.src = "https://drive.google.com/file/d/" + id + "/preview?autoplay=1";
-      frame.title = overlay.getAttribute("aria-label") || "Video player";
-      frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
-      frame.allowFullscreen = true;
-      frame.setAttribute("playsinline", "");
-      player.appendChild(frame);
-      player.classList.add("playing");
     });
   });
 

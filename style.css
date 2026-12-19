@@ -452,11 +452,9 @@ footer{border-top:1.5px solid var(--line);padding:34px 0 44px;color:var(--cream-
 @media(max-width:980px){.work-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:680px){.work-grid{display:flex}.work-card{flex:0 0 78%}.hero-video{width:min(360px,88%)}}
 
-/* Drive preview embeds (direct Drive download URLs do not stream in <video>) */
+/* Native MP4 players (videos/ in repo) */
 .player{aspect-ratio:16/9}
 .player.vertical{aspect-ratio:9/16}
-.player .facade-img,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.player .facade-img{object-fit:cover;background:#000}
-.player iframe{background:#000;z-index:1}
-.player .cat-chip{pointer-events:none}
-.player.playing .play-overlay,.player.playing .facade-img{display:none}
+.player video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;object-fit:cover}
+.player:not(.vertical) video{object-fit:contain}
+.player .cat-chip{pointer-events:none;z-index:2}
