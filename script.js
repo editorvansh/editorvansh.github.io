@@ -171,4 +171,21 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+
+  /* ---------- mobile menu ---------- */
+  var menuBtn = document.querySelector(".menu-btn");
+  var navBar = document.querySelector(".nav");
+  if (menuBtn && navBar) {
+    menuBtn.addEventListener("click", function () {
+      var open = navBar.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    navBar.querySelectorAll("nav a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        navBar.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
 })();
