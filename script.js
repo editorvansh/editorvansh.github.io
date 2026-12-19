@@ -98,48 +98,30 @@
   }
 
   /* ---------- inline video players ----------
-     Videos live at videos/*.mp4 (same relative paths in preview + index).
-     Desktop hover = muted preview loop; click/tap = play with sound here. */
-  var hoverable = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+     Drive download URLs refuse to stream in a <video> element, so each
+     player is a poster facade; tapping swaps in the Drive preview
+     player (autoplay) right here in the torn frame. */
   document.querySelectorAll(".player").forEach(function (player) {
-    var video = player.querySelector("video");
     var overlay = player.querySelector(".play-overlay");
     if (!overlay) return;
-
     overlay.addEventListener("click", function () {
-      if (!video) { // honest placeholder slot (gaming edits still coming)
-        showToast(player.getAttribute("data-soon") || "Video jald aa raha hai 🎬");
-        return;
-      }
-      document.querySelectorAll(".player video").forEach(function (v) {
-        if (v !== video && !v.paused) v.pause();
+      var id = overlay.getAttribute("data-drive-id");
+      if (!id || player.querySelector("iframe")) return;
+      document.querySelectorAll(".player iframe").forEach(function (f) {
+        f.remove();
       });
-      player.classList.remove("previewing");
-      video.muted = false;
-      video.controls = true;
-      var p = video.play();
-      if (p && p.catch) {
-        p.catch(function () {
-          showToast("Video file coming soon — DM to see the work 🎬");
-        });
-      }
+      document.querySelectorAll(".player.playing").forEach(function (p) {
+        p.classList.remove("playing");
+      });
+      var frame = document.createElement("iframe");
+      frame.src = "https://drive.google.com/file/d/" + id + "/preview?autoplay=1";
+      frame.title = overlay.getAttribute("aria-label") || "Video player";
+      frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+      frame.allowFullscreen = true;
+      frame.setAttribute("playsinline", "");
+      player.appendChild(frame);
+      player.classList.add("playing");
     });
-
-    if (video) {
-      video.addEventListener("play", function () {
-        if (!video.muted) player.classList.add("playing");
-      });
-      video.addEventListener("pause", function () {
-        player.classList.remove("playing", "previewing");
-      });
-      video.addEventListener("ended", function () {
-        player.classList.remove("playing", "previewing");
-      });
-      video.addEventListener("error", function () {
-        player.classList.remove("playing", "previewing");
-      }, true);
-
-    }
   });
 
   /* ---------- scroll-driven motion (one rAF loop) ----------
